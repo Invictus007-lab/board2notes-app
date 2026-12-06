@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Board2Notes AI</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: #0b0f19;
+      color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 14px;
+    }
+    .app-card {
+      width: 100%;
+      max-width: 460px;
+      background: #131a2a;
+      border: 1px solid #24304a;
+      border-radius: 18px;
+      padding: 22px 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    }
+    .header { text-align: center; margin-bottom: 20px; }
+    .header h1 { font-size: 24px; color: #38bdf8; letter-spacing: 0.5px; }
+    .header p { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+
+    .tabs {
+      display: flex;
+      background: #0b0f19;
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 18px;
+      border: 1px solid #1e293b;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-weight: 600;
+      font-size: 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active { background: #2563eb; color: #ffffff; }
+
+    .input-group { margin-bottom: 16px; }
+    label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 6px; font-weight: 500; }
+    input[type="text"], input[type="file"] {
+      width: 100%;
+      padding: 12px;
+      background: #0b0f19;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: #38bdf8; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0f172a;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #1e293b;
+      margin-bottom: 18px;
+    }
+    .toggle-row span { font-size: 13.5px; color: #e2e8f0; }
+    .toggle-row input { width: 18px; height: 18px; accent-color: #38bdf8; }
+
+    .primary-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .primary-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .status-box {
+      display: none;
+      margin-top: 18px;
+      padding: 14px;
+      background: #0b0f19;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      text-align: center;
+    }
+    .spinner {
+      width: 28px; height: 28px;
+      border: 3px solid #1e293b;
+      border-top-color: #38bdf8;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin: 0 auto 10px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #statusText { font-size: 13.5px; color: #e2e8f0; line-height: 1.4; }
+
+    .downloads {
+      display: none;
+      margin-top: 16px;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dl-btn {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      padding: 13px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .dl-slides { background: #10b981; color: #052e16; }
+    .dl-notes { background: #f59e0b; color: #451a03; }
+
+    .footer { margin-top: 18px; font-size: 11.5px; color: #64748b; text-align: center; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="app-card">
+    <div class="header">
+      <h1>Board2Notes AI</h1>
+      <p>YouTube Lecture & Video to Clean Board PDF</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabUrl" onclick="switchTab('url')">YouTube Link</button>
+      <button class="tab-btn" id="tabFile" onclick="switchTab('file')">Upload Video</button>
+    </div>
+
+    <div id="urlSection" class="input-group">
+      <label for="ytUrl">YouTube Lecture Link</label>
+      <input type="text" id="ytUrl" placeholder="https://youtu.be/..." />
+    </div>
+
+    <div id="fileSection" class="input-group hidden">
+      <label for="videoFile">Select Lecture Video (.mp4)</label>
+      <input type="file" id="videoFile" accept="video/*" />
+    </div>
+
+    <div class="toggle-row">
+      <span>Generate AI Enhanced Notes PDF</span>
+      <input type="checkbox" id="aiToggle" checked />
+    </div>
+
+    <button class="primary-btn" id="startBtn" onclick="startProcessing()">Generate PDF Notes</button>
+
+    <div class="status-box" id="statusBox">
+      <div class="spinner" id="spinner"></div>
+      <div id="statusText">Server connect ho raha hai (first time 40-50 sec lag sakte hain)...</div>
+    </div>
+
+    <div class="downloads" id="downloadsBox">
+      <a id="dlSlidesBtn" class="dl-btn dl-slides" href="#" target="_blank">📄 Download Clean Board Slides PDF</a>
+      <a id="dlNotesBtn" class="dl-btn dl-notes hidden" href="#" target="_blank">✨ Download AI Enhanced Notes PDF</a>
+    </div>
+
+    <div class="footer">Built by Invictus • Powered by Board2Notes Engine</div>
+  </div>
+
+  <script>
+    const API_BASE = "https://board2notes-api.onrender.com";
+    let currentMode = "url";
+    let pollTimer = null;
+
+    function switchTab(mode) {
+      currentMode = mode;
+      document.getElementById("tabUrl").classList.toggle("active", mode === "url");
+      document.getElementById("tabFile").classList.toggle("active", mode === "file");
+      document.getElementById("urlSection").classList.toggle("hidden", mode !== "url");
+      document.getElementById("fileSection").classList.toggle("hidden", mode !== "file");
+    }
+
+    async function startProcessing() {
+      const startBtn = document.getElementById("startBtn");
+      const statusBox = document.getElementById("statusBox");
+      const statusText = document.getElementById("statusText");
+      const spinner = document.getElementById("spinner");
+      const downloadsBox = document.getElementById("downloadsBox");
+      const aiNotes = document.getElementById("aiToggle").checked;
+
+      const formData = new FormData();
+      formData.append("ai_notes", aiNotes);
+
+      let endpoint = "";
+      if (currentMode === "url") {
+        const url = document.getElementById("ytUrl").value.trim();
+        if (!url) return alert("Pehle YouTube link paste karo!");
+        formData.append("url", url);
+        endpoint = "/process-url";
+      } else {
+        const fileInput = document.getElementById("videoFile");
+        if (!fileInput.files.length) return alert("Pehle video file select karo!");
+        formData.append("file", fileInput.files[0]);
+        endpoint = "/process-upload";
+      }
+
+      startBtn.disabled = true;
+      downloadsBox.style.display = "none";
+      statusBox.style.display = "block";
+      spinner.style.display = "block";
+      statusText.innerText = "Server se connect ho raha hai... (Free server wake-up mein 40-50 sec lag sakte hain)";
+
+      try {
+        const res = await fetch(API_BASE + endpoint, { method: "POST", body: formData });
+        const data = await res.json();
+        if (!data.job_id) throw new Error("Job start nahi hua.");
+
+        pollStatus(data.job_id);
+      } catch (err) {
+        spinner.style.display = "none";
+        statusText.innerText = "❌ Connection Error: " + err.message + " (10 sec baad dobara try karo)";
+        startBtn.disabled = false;
+      }
+    }
+
+    function pollStatus(jobId) {
+      const statusText = document.getElementById("statusText");
+      const spinner = document.getElementById("spinner");
+      const startBtn = document.getElementById("startBtn");
+      const downloadsBox = document.getElementById("downloadsBox");
+      const dlSlidesBtn = document.getElementById("dlSlidesBtn");
+      const dlNotesBtn = document.getElementById("dlNotesBtn");
+
+      if (pollTimer) clearInterval(pollTimer);
+
+      pollTimer = setInterval(async () => {
+        try {
+          const res = await fetch(`${API_BASE}/status/${jobId}`);
+          const data = await res.json();
+          statusText.innerText = data.status;
+
+          if (data.state === "done") {
+            clearInterval(pollTimer);
+            spinner.style.display = "none";
+            startBtn.disabled = false;
+
+            downloadsBox.style.display = "flex";
+            dlSlidesBtn.href = `${API_BASE}/download/${jobId}/slides`;
+
+            if (data.has_notes) {
+              dlNotesBtn.href = `${API_BASE}/download/${jobId}/notes`;
+              dlNotesBtn.classList.remove("hidden");
+            } else {
+              dlNotesBtn.classList.add("hidden");
+            }
+          } else if (data.state === "error") {
+            clearInterval(pollTimer);
+            spinner.style.display = "none";
+            startBtn.disabled = false;
+          }
+        } catch (e) {
+          statusText.innerText = "⏳ Server processing kar raha hai, wait karo...";
+        }
+      }, 4000);
+    }
+  </script>
+</body>
+</html>
