@@ -215,12 +215,20 @@
         if (!url) return alert("Pehle YouTube link paste karo!");
         formData.append("url", url);
         endpoint = "/process-url";
-      } else {
-        const fileInput = document.getElementById("videoFile");
-        if (!fileInput.files.length) return alert("Pehle video file select karo!");
-        formData.append("file", fileInput.files[0]);
-        endpoint = "/process-upload";
-      }
+              } else if (currentMode === "file") {
+          const fileInput = document.getElementById("videoFile");
+          if (!fileInput.files.length) return alert("Pehle video select karo!");
+          formData.append("file", fileInput.files[0]);
+          endpoint = "/process-upload";
+        } else if (currentMode === "caption") {
+          const capUrl = document.getElementById("capUrl").value.trim();
+          const capText = document.getElementById("capText").value.trim();
+          if (!capUrl && !capText) return alert("Pehle YouTube link ya caption text daalo!");
+          formData.append("url", capUrl);
+          formData.append("text", capText);
+          endpoint = "/process-captions";
+        }
+
 
       startBtn.disabled = true;
       downloadsBox.style.display = "none";
