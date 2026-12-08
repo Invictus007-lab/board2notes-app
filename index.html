@@ -223,12 +223,16 @@
           if (!fileInput.files.length) return alert("Pehle video select karo!");
           formData.append("file", fileInput.files[0]);
           endpoint = "/process-upload";
-        } else if (currentMode === "caption") {
+                } else if (currentMode === "caption") {
           const capUrl = document.getElementById("capUrl").value.trim();
           const capText = document.getElementById("capText").value.trim();
-          if (!capUrl && !capText) return alert("Pehle YouTube link ya caption text daalo!");
+          const capFile = document.getElementById("capFile");
+          if (!capUrl && !capText && !capFile.files.length) {
+            return alert("Link, text, ya caption file mein se koi ek daalo!");
+          }
           formData.append("url", capUrl);
           formData.append("text", capText);
+          if (capFile.files.length) formData.append("file", capFile.files[0]);
           endpoint = "/process-captions";
         }
 
