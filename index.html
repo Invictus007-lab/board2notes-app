@@ -182,13 +182,15 @@
     let currentMode = "url";
     let pollTimer = null;
 
-    function switchTab(mode) {
-      currentMode = mode;
-      document.getElementById("tabUrl").classList.toggle("active", mode === "url");
-      document.getElementById("tabFile").classList.toggle("active", mode === "file");
-      document.getElementById("urlSection").classList.toggle("hidden", mode !== "url");
-      document.getElementById("fileSection").classList.toggle("hidden", mode !== "file");
-    }
+          function switchTab(mode) {
+        currentMode = mode;
+        document.getElementById("tabUrl").classList.toggle("active", mode === "url");
+        document.getElementById("tabFile").classList.toggle("active", mode === "file");
+        document.getElementById("tabCaption").classList.toggle("active", mode === "caption");
+        document.getElementById("urlSection").classList.toggle("hidden", mode !== "url");
+        document.getElementById("fileSection").classList.toggle("hidden", mode !== "file");
+        document.getElementById("captionSection").classList.toggle("hidden", mode !== "caption");
+      }
 
     async function startProcessing() {
       const startBtn = document.getElementById("startBtn");
