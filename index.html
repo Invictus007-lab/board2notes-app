@@ -156,7 +156,13 @@
       <label for="videoFile">Select Lecture Video (.mp4)</label>
       <input type="file" id="videoFile">
     </div>
-
+      <div id="captionSection" class="input-group hidden">
+        <label for="capUrl">YouTube Link (Auto Captions)</label>
+        <input type="text" id="capUrl" placeholder="Paste YouTube link..." style="margin-bottom:10px;">
+        <label for="capText">OR Paste Captions / Transcript Directly</label>
+        <textarea id="capText" rows="4" placeholder="Agar link block ho toh yahan text paste karo..." style="width:100%;padding:10px;background:#0b0f19;border:1px solid #334155;border-radius:10px;color:#fff;font-size:13px;"></textarea>
+      </div>
+    
     <div class="toggle-row">
       <span>Generate AI Enhanced Notes PDF</span>
       <input type="checkbox" id="aiToggle" checked />
