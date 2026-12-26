@@ -76,6 +76,12 @@
     }
     .toggle-row span { font-size: 13.5px; color: #e2e8f0; }
     .toggle-row input { width: 18px; height: 18px; accent-color: #38bdf8; }
+    .toggle-hint {
+      font-size: 11.5px;
+      color: #94a3b8;
+      line-height: 1.45;
+      margin: -10px 2px 16px;
+    }
 
     .primary-btn {
       width: 100%;
@@ -170,6 +176,7 @@
       <span>Generate AI Enhanced Notes PDF</span>
       <input type="checkbox" id="aiToggle" checked />
     </div>
+    <p class="toggle-hint" id="aiHint">Handwritten-style notes combining deduplicated clean board pages with the spoken explanation — no repeated slides, hand shadows, or blurry frames.</p>
 
     <button class="primary-btn" id="startBtn" onclick="startProcessing()">Generate PDF Notes</button>
 
@@ -190,6 +197,10 @@
     const API_BASE = "https://board2notes-api.onrender.com";
     let currentMode = "url";
     let pollTimer = null;
+
+    document.getElementById("aiToggle").addEventListener("change", (e) => {
+      document.getElementById("aiHint").style.display = e.target.checked ? "block" : "none";
+    });
 
           function switchTab(mode) {
         currentMode = mode;
